@@ -1,0 +1,11 @@
+views:
+- title: Akvaryum
+  path: akvaryum
+  type: panel
+  cards:
+  - type: custom:akvaryum-panel
+    name: Akvaryum
+    image: /local/akvaryum.jpg
+    light: light.akvaryum_led
+    filter: switch.akvaryum_aritma
+    aeration: switch.akvaryum_havalandirma

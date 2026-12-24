@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akvaryum Paneli – Önizleme</title><style>body{margin:30px auto;padding:0 14px;width:min(100%,850px);box-sizing:border-box;background:#080e16;color:#e5f5f5;font:15px system-ui,sans-serif}h1{font-size:24px;margin:0 0 8px}p{color:#a0bbc4;line-height:1.5;margin:0 0 20px}#notice{margin-top:15px;font-size:13px}</style></head>
+<body><h1>Akvaryum Paneli</h1><p>Örnek verilerle çalışır. Cihaz simgelerine dokunarak aç/kapat; LED rengini ve parlaklığını değiştir.</p><akvaryum-panel></akvaryum-panel><p id="notice"></p><script src="www/akvaryum-panel.js"></script><script>
+const cfg={"type": "custom:akvaryum-panel", "name": "Akvaryum", "image": "www/akvaryum.jpg", "light": "light.akvaryum_led", "filter": "switch.akvaryum_aritma", "aeration": "switch.akvaryum_havalandirma"};
+const card=document.querySelector('akvaryum-panel');
+const states={
+ [cfg.light]:{state:'on',attributes:{brightness:184,supported_color_modes:['color_temp','rgb'],rgb_color:[166,255,241]}},
+ [cfg.filter]:{state:'on',attributes:{}},[cfg.aeration]:{state:'off',attributes:{}}
+};
+function sync(){card.hass={states,callService:async(domain,action,data)=>{
+ const item=states[data.entity_id];if(!item)return;
+ item.state=action==='turn_off'?'off':'on';
+ if(data.brightness_pct!==undefined)item.attributes.brightness=Math.round(data.brightness_pct*255/100);
+ if(data.rgb_color)item.attributes.rgb_color=data.rgb_color;
+ sync();
+}}}
+card.setConfig(cfg);sync();
+card.addEventListener('hass-more-info',()=>{document.getElementById('notice').textContent='Home Assistant’ta bu düğme LED kontrol penceresini açar.';});
+</script></body></html>
