@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akvaryum V2.1 · Önizleme</title><style>body{margin:22px auto;padding:0 14px;width:min(100%,920px);box-sizing:border-box;background:#080e16;color:#e5f5f5;font:15px system-ui,sans-serif}h1{font-size:24px;margin:0 0 6px}p{color:#a0bbc4;line-height:1.5;margin:0 0 14px}#notice{margin-top:12px;font-size:13px}</style></head><body><h1>Akvaryum Paneli V2.1</h1><p>Örnek veriler. Sağ alttaki dişli ile arka planı ve araçları değiştir, diğer kontrolleri dene.</p><akvaryum-panel-v21></akvaryum-panel-v21><p id="notice" role="status">Demo gerçek cihazlara komut göndermez.</p><script src="www/akvaryum-panel-v21.js"></script><script>
+const cfg={"type": "custom:akvaryum-panel-v21", "name": "Akvaryum", "image": "www/akvaryum-v2.jpg", "light": "light.akvaryum_led", "filter": "switch.akvaryum_aritma", "aeration": "switch.akvaryum_havalandirma", "alternate_image": "www/akvaryum-iwagumi.jpg", "storage_key": "akvaryum-v21-demo", "temperature": "sensor.akvaryum_sicaklik", "water_quality": "sensor.akvaryum_ph", "feeder": "button.akvaryum_yemle"};
+const card=document.querySelector('akvaryum-panel-v21');
+const states={
+ [cfg.light]:{state:'on',attributes:{friendly_name:'Akvaryum LED',brightness:184,supported_color_modes:['color_temp','rgb'],rgb_color:[50,181,255]}},
+ [cfg.filter]:{state:'on',attributes:{friendly_name:'Arıtma'}},[cfg.aeration]:{state:'on',attributes:{friendly_name:'Havalandırma'}},
+ [cfg.temperature]:{state:'25.4',attributes:{friendly_name:'Su sıcaklığı',unit_of_measurement:'°C',device_class:'temperature'}},
+ [cfg.water_quality]:{state:'7.2',attributes:{friendly_name:'pH sensörü',unit_of_measurement:'pH'}},
+ [cfg.feeder]:{state:'2026-12-24T07:30:00+03:00',attributes:{friendly_name:'Yemleme düğmesi'}}
+};
+let feeds=0;const commands=[];
+function sync(){card.hass={states,callService:async(domain,action,data)=>{
+ commands.push({domain,action,data});const item=states[data.entity_id];if(!item)return;
+ if(domain==='button'||domain==='input_button'||domain==='script'){feeds++;document.getElementById('notice').textContent='Demo yemleme komutu sayısı: '+feeds;return;}
+ item.state=action==='turn_off'?'off':'on';
+ if(data.brightness_pct!==undefined)item.attributes.brightness=Math.round(data.brightness_pct*255/100);
+ if(data.rgb_color)item.attributes.rgb_color=data.rgb_color;
+ sync();
+}}}
+card.setConfig(cfg);sync();card.addEventListener('hass-more-info',e=>{document.getElementById('notice').textContent='Demo – ayrıntılar: '+e.detail.entityId;});
+</script></body></html>

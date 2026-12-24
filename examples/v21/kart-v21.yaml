@@ -1,0 +1,14 @@
+type: custom:akvaryum-panel-v21
+name: Akvaryum
+image: /local/akvaryum-v2.jpg
+light: light.akvaryum_led
+filter: switch.akvaryum_aritma
+aeration: switch.akvaryum_havalandirma
+alternate_image: /local/akvaryum-iwagumi.jpg
+storage_key: akvaryum-ornek
+
+# İsteğe bağlı ek varlıklar: dişli menüsünden seçilebilir.
+# Örnekler (gerçek kimlikler ile değiştir):
+# temperature: sensor.akvaryum_sicaklik
+# water_quality: sensor.akvaryum_ph
+# feeder: button.akvaryum_yemle

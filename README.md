@@ -1,4 +1,59 @@
-# Akvaryum Paneli · Home Assistant V2.0.0
+# Akvaryum Paneli · Home Assistant V2.1.0
+
+Gerçekçi, dinamik akvaryum paneli. Sağ alt köşedeki **⚙ Geliştirici menüsü** ile görünümü ve araçları kişiselleştir.
+
+## V2.1.0 — Yeni geliştirici menüsü
+
+- İki hazır arka plan: önceki tropikal bitkili akvaryum ve yeni kayalık Iwagumi akvaryum.
+- JPG, PNG ve WebP yükleme (maks. 12 MB), seçim kutusu, özel görsel kaldırma (en fazla 6 özel arka plan).
+- LED, arıtma, havalandırma, parlaklık, renk ve LED ayrıntıları için bağımsız göster/gizle kutuları.
+- Sıcaklık ve su kalitesi sensörü ile yemleme makinesi seçicileri. Varlıkların gerçek durumu görüntülenir; yemleme başlatmak için onay alınır.
+- Kaydet ve Vazgeç. Görseller ve ayarlar tarayıcının yerel depolamasında saklanır; farklı cihazlarda ayrı ayarlamak gerekir.
+- V2.0 animasyonları korunur. Gizlenen araçların cihazları çalışmaya ve animasyonları etkilemeye devam eder.
+
+<p align="center"><img src="www/akvaryum-iwagumi.jpg" width="760" alt="Yeni kayalık tropikal akvaryum arka planı"></p>
+
+**[Etkileşimli V2.1 demosu](demo-v21.html)** — depoyu ZIP olarak indirip tarayıcıda aç. Dişli menüsü ve örnek sıcaklık, pH ve yemleme verileriyle çalışır. Gerçek cihazlara komut göndermez.
+
+### V2.1.0 kurulum / güncelleme
+
+1. `www/akvaryum-panel-v21.js`, `www/akvaryum-v2.jpg`, `www/akvaryum-iwagumi.jpg` dosyalarını Home Assistant yapılandırma dizinindeki `www` klasörüne kopyala.
+2. Ayarlar → Panolar → ⋮ → Kaynaklar → Kaynak ekle: `/local/akvaryum-panel-v21.js?v=2.1.0`, **JavaScript Modülü**. Ctrl+F5 ile yenile.
+3. Kart düzenleyicisinde [examples/v21/kart-v21.yaml](examples/v21/kart-v21.yaml) kodunu kullan. Gerçek varlık kimliklerini yerleştir. Yeni boş, tek kartlı pano için [examples/v21/pano-v21.yaml](examples/v21/pano-v21.yaml) dosyasını ham pano düzenleyicisinde kullan.
+4. Akvaryumun sağ alt köşesindeki dişliyi aç ve araçları, varlıkları, arka planı seç. Kaydet.
+
+```yaml
+type: custom:akvaryum-panel-v21
+name: Akvaryum
+image: /local/akvaryum-v2.jpg
+alternate_image: /local/akvaryum-iwagumi.jpg
+light: light.akvaryum_led
+filter: switch.akvaryum_aritma
+aeration: switch.akvaryum_havalandirma
+storage_key: akvaryum-ornek
+# İsteğe bağlı YAML başlangıç değerleri; dişli menüsünden de seçilebilir:
+# temperature: sensor.akvaryum_sicaklik
+# water_quality: sensor.akvaryum_ph
+# feeder: button.akvaryum_yemle
+# show:
+#   temperature: true
+#   water_quality: true
+#   feeder: true
+# backgrounds:
+#   - name: Kendi akvaryumum
+#     image: /local/benim-akvaryumum.jpg
+```
+
+Bu varlıklar örnektir. Sıcaklık için `sensor`, su kalitesi için `sensor`/`binary_sensor`, yemleme için `button`, `input_button`, `switch` veya `script` seçilebilir. Su kalitesi kartı sensörün ham değerini gösterir; grafik pus ve dalgalar ölçüm değildir. Yemleme düğmesi/komut dosyası çalıştırılır, anahtar açılır veya kapatılır; miktar veya otomatik zamanlama eklenmez.
+
+**Saklama:** Yüklemeler sunucuya gönderilmez. Tarayıcıda tutulan küçük JPEG görselleri ve ayarlar Kaydet ile kalıcı olur. Tarayıcı verisi silinirse sıfırlanır. Çoklu cihazda ortak görsel için dosyayı `www` dizinine kopyala ve YAML `backgrounds` listesini kullan. Her kart için farklı `storage_key` seçebilirsin. Hazır ve YAML görselleri menüden silinmez; yalnızca yüklenenler kaldırılır. Efektler hazır fotoğrafların sabit konumlarına göre hizalanır; kişisel fotoğrafını 3:2 ve kabarcıksız seçmek en iyi sonucu verir.
+
+**Test:** `node --check www/akvaryum-panel-v21.js` ve `node tests/panel-v21.test.cjs` — durum, komut, menü seçimleri, kayıt/iptal, kaldırma ve hata testleri. Gerçek Home Assistant cihazları ve tarayıcıda uçtan uca test edilmemiştir.
+
+---
+
+## V2.0.0 sürümü (önceki sürüm)
+
 
 Home Assistant için gerçekçi, dinamik akvaryum paneli. LED aydınlatmayı, arıtmayı ve havalandırmayı tek bir karttan yönet.
 
