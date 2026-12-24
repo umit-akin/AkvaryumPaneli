@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akvaryum V2.0 – Dinamik Önizleme</title><style>body{margin:30px auto;padding:0 14px;width:min(100%,920px);box-sizing:border-box;background:#080e16;color:#e5f5f5;font:15px system-ui,sans-serif}h1{font-size:24px;margin:0 0 8px}p{color:#a0bbc4;line-height:1.5;margin:0 0 20px}#notice{margin-top:15px;font-size:13px}small{color:#a0bbc4}</style></head>
+<body><h1>Akvaryum V2.0</h1><p>Örnek veriler. Havalandırma ile kabarcıkları, arıtma ile su hareketini, LED ile ışığı değiştir. Renk ve parlaklık ayarları görsele anında yansır.</p><akvaryum-panel-v2></akvaryum-panel-v2><p id="notice">Bu demo gerçek cihazlara komut göndermez.</p><script src="www/akvaryum-panel-v2.js"></script><script>
+const cfg={"type": "custom:akvaryum-panel-v2", "name": "Akvaryum", "image": "www/akvaryum-v2.jpg", "light": "light.akvaryum_led", "filter": "switch.akvaryum_aritma", "aeration": "switch.akvaryum_havalandirma"};
+const card=document.querySelector('akvaryum-panel-v2');
+const states={
+ [cfg.light]:{state:'on',attributes:{brightness:184,supported_color_modes:['color_temp','rgb'],rgb_color:[50,181,255]}},
+ [cfg.filter]:{state:'on',attributes:{}},[cfg.aeration]:{state:'on',attributes:{}}
+};
+function sync(){card.hass={states,callService:async(domain,action,data)=>{
+ const item=states[data.entity_id];if(!item)return;
+ item.state=action==='turn_off'?'off':'on';
+ if(data.brightness_pct!==undefined)item.attributes.brightness=Math.round(data.brightness_pct*255/100);
+ if(data.rgb_color)item.attributes.rgb_color=data.rgb_color;
+ sync();
+}}}
+card.setConfig(cfg);sync();
+card.addEventListener('hass-more-info',()=>{document.getElementById('notice').textContent='Home Assistant’ta bu düğme LED kontrol penceresini açar.';});
+</script></body></html>

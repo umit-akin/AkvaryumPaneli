@@ -1,138 +1,146 @@
-# Akvaryum Paneli · Home Assistant
+# Akvaryum Paneli · Home Assistant V2.0.0
 
-Akvaryum LED aydınlatmasını, arıtma sistemini ve havalandırmayı tek bir görsel Home Assistant panosunda yönetmek için geliştirilmiş bir Lovelace kartı. Gerçekçi bir bitkili tropikal akvaryum arka planında cihazların açık, kapalı ve erişilemez durumları gösterilir.
+Home Assistant için gerçekçi, dinamik akvaryum paneli. LED aydınlatmayı, arıtmayı ve havalandırmayı tek bir karttan yönet.
 
-<p align="center"><img src="docs/ornek-panel.jpg" width="850" alt="Örnek akvaryum kontrol paneli; LED açık, arıtma açık, havalandırma kapalı; LED parlaklık ve renk kontrolleri"></p>
+<p align="center">
+  <img src="docs/v2-aktif.jpg" width="760" alt="Örnek V2 panel: mavi LED, aktif arıtma ve havalandırma kabarcıkları">
+</p>
 
-*Örnek tasarım görselidir. Gösterilen durumlar örnek verilerdir.*
+<p align="center">
+  <img src="docs/v2-los.jpg" width="570" alt="Örnek V2 panel: LED kapalı, loş su ve kapalı cihazlar">
+</p>
 
-## Özellikler
+*V2 için temsili tasarım örnekleri. Gerçek Home Assistant ekran görüntüsü veya su kalitesi ölçümü değildir.*
 
-- RGB LED aydınlatmayı açma ve kapatma, desteklendiğinde renk ve parlaklık ayarı.
-- Arıtma ve havalandırma anahtarlarının ayrı durum göstergeleri ve açma-kapama düğmeleri.
-- LED durumuna göre kararan veya yaklaşık renk ve parlaklık gösteren akvaryum görseli.
-- Home Assistant'ın kendi LED ayrıntıları penceresine erişim; entegrasyonun sunduğu ek renk sıcaklığı ve efekt seçenekleri burada yönetilebilir.
-- Mobil ve masaüstü ekranlara uyumlu kart.
-- JavaScript kaynağı gerektirmeyen yerleşik `picture-elements` alternatifi.
-- Kurulumsuz HTML demo.
+## V2.0.0 sürümündeki yenilikler
 
-Panel mevcut Home Assistant cihaz varlıklarını kullanır. ELK-BLEDOM/BLEDOB gibi LED denetleyiciler Home Assistant'ta bir `light` varlığı sunuyorsa kullanılabilir. Panel Bluetooth cihazlarını doğrudan eşleştirmez veya yeni bir entegrasyon kurmaz. HACS gerekmez.
+| Varlık | Açık | Kapalı |
+| --- | --- | --- |
+| Havalandırma | Hava taşından yukarı çıkan animasyonlu kabarcıklar | Kabarcıklar gizlenir |
+| Arıtma | Yumuşak yüzey dalgaları, filtre çıkışında hafif akış çizgileri | Hareket durur, suya hafif temsili pus eklenir |
+| LED | Parlaklık şiddeti ile aydınlanma; LED rengi suya ve ışık şeridine yansır | Loş tank ve sönük ışık şeridi |
 
-## 1. Ön koşullar
+- RGB, parlaklık, renk sıcaklığı veya HS durumları desteklendiğinde görsele yansır.
+- LED renk ve parlaklık ayarı panelden yönetilebilir; kaydırırken görsel önizleme yapılır, ayar bırakılınca Home Assistant'a komut gönderilir.
+- LED, arıtma ve hava pompası birbirinden bağımsız kontrol edilir. Erişilemeyen varlıklara komut gönderilmez.
+- LED ayrıntıları standart Home Assistant ışık penceresini açar.
+- Tarayıcının hareketi azalt tercihi desteklenir.
+- Mevcut Home Assistant varlıkları kullanılır. HACS veya yeni bir Bluetooth bağlantısı gerekmez.
 
-**Geliştirici Araçları → Durumlar** bölümünde LED, arıtma ve hava pompasına ait varlıkları bul. Aşağıdaki kimlikler örnektir. Kurulumda kendi kimliklerini kullan.
+ELK-BLEDOM/BLEDOB gibi bir LED kontrolcüsü Home Assistant'ta `light` olarak tanımlanmışsa kullanılabilir. Panelin kendi Bluetooth entegrasyonu yoktur.
 
-| YAML alanı | Örnek varlık | İşlev |
+## Kurulumsuz etkileşimli demo
+
+**[demo-v2.html](demo-v2.html)** dosyasını depoyu ZIP olarak indirdikten sonra tarayıcında aç. Havalandırmayı kapatıp kabarcıkları, arıtmayı kapatıp dalgayı, LED'i kapatıp loş görünümü dene. LED açıkken renk ve parlaklığı değiştir. Demo gerçek cihazlara bağlanmaz.
+
+## 1. Varlıkları belirle
+
+Home Assistant → **Geliştirici Araçları → Durumlar** sayfasında kendi varlık kimliklerini bul. Aşağıdaki kimlikler örnektir.
+
+| YAML alanı | Örnek kimlik | İşlev |
 | --- | --- | --- |
 | `light` | `light.akvaryum_led` | LED aydınlatma |
-| `filter` | `switch.akvaryum_aritma` | Arıtma |
-| `aeration` | `switch.akvaryum_havalandirma` | Hava pompası |
-| `image` | `/local/akvaryum.jpg` | Arka plan |
+| `filter` | `switch.akvaryum_aritma` | Su arıtma |
+| `aeration` | `switch.akvaryum_havalandirma` | Havalandırma |
+| `image` | `/local/akvaryum-v2.jpg` | Yeni kabarcıksız arka plan |
 | `name` | `Akvaryum` | Kart başlığı |
 
-Renk ve parlaklık kontrolleri yalnızca LED varlığı bu özellikleri desteklediğinde gösterilir. Arıtma ve havalandırma anahtarlarının gerçekten hangi cihaza bağlı olduğunu kontrol et.
+## 2. Yeni kurulum veya V1'den V2'ye güncelleme
 
-## 2. Kurulum — Özel kart
-
-1. GitHub'da **Code → Download ZIP** seçeneğiyle depoyu indir ve aç.
-2. [www/akvaryum-panel.js](www/akvaryum-panel.js) ve [www/akvaryum.jpg](www/akvaryum.jpg) dosyalarını Home Assistant'ın yapılandırma dizinindeki `www` klasörüne kopyala. Genellikle tam yollar `/config/www/akvaryum-panel.js` ve `/config/www/akvaryum.jpg` olur. `www` klasörünü ilk defa oluşturduysan Home Assistant'ı bir kez yeniden başlat.
-3. **Ayarlar → Panolar → ⋮ → Kaynaklar → Kaynak ekle** yolunu aç. Kaynaklar görünmüyorsa profil ayarlarından Gelişmiş Mod'u etkinleştir.
-4. URL alanına `/local/akvaryum-panel.js` yaz. Tür olarak **JavaScript Modülü** seç. Kaydet ve Ctrl + F5 ile sayfayı yenile.
-5. Mevcut bir panoyu düzenle → **Kart ekle → Manuel** seçeneğine aşağıdaki YAML'ı yapıştır. Örnek varlık kimliklerini kendi varlıklarınla değiştir.
+1. GitHub'da **Code → Download ZIP** seçeneğiyle güncel depoyu indir ve aç.
+2. [www/akvaryum-panel-v2.js](www/akvaryum-panel-v2.js) ve [www/akvaryum-v2.jpg](www/akvaryum-v2.jpg) dosyalarını Home Assistant'ın yapılandırma klasörü içindeki `www` dizinine kopyala. Genellikle yollar `/config/www/akvaryum-panel-v2.js` ve `/config/www/akvaryum-v2.jpg` olur. `www` ilk defa oluşturuluyorsa Home Assistant'ı yeniden başlat.
+3. **Ayarlar → Panolar → ⋮ → Kaynaklar → Kaynak ekle** bölümünde URL olarak `/local/akvaryum-panel-v2.js?v=2.0.0`, tür olarak **JavaScript Modülü** seç. Kaynaklar görünmüyorsa profil ayarlarından Gelişmiş Mod'u etkinleştir. Ctrl + F5 ile yenile.
+4. Mevcut akvaryum kartını düzenle veya **Kart ekle → Manuel** yolundan aşağıdaki kodu yapıştır ve varlık kimliklerini değiştir.
 
 ```yaml
-type: custom:akvaryum-panel
+type: custom:akvaryum-panel-v2
 name: Akvaryum
-image: /local/akvaryum.jpg
+image: /local/akvaryum-v2.jpg
 light: light.akvaryum_led
 filter: switch.akvaryum_aritma
 aeration: switch.akvaryum_havalandirma
 ```
 
-Hazır kart dosyası — [examples/kart.yaml](examples/kart.yaml)
+Hazır kart — [examples/v2/kart-v2.yaml](examples/v2/kart-v2.yaml)
 
-### Ayrı bir akvaryum panosu oluşturmak
+V1 dosyaları korunmuştur. V2'nin kart türü, JavaScript dosyası ve görsel adı farklıdır. Eski kartını V2 ile değiştirince yeni görsele geçersin; eski kaynağı silmen gerekmez.
 
-Home Assistant'ta yeni, boş bir pano oluştur. Pano menüsünden **Yapılandırmayı düzenle / Ham yapılandırma düzenleyicisi** ekranını aç. Tam pano yapılandırması için aşağıdaki YAML'ı kullan. Mevcut panonun kartlarını korumak istiyorsan yukarıdaki manuel kart yöntemini kullan.
+### Ayrı bir akvaryum panosu
+
+Home Assistant'ta yeni, boş bir pano oluştur. Menüden **Ham yapılandırma düzenleyicisi / Yapılandırmayı düzenle** ekranını aç. Tam pano kodunu kullan ve kendi varlık kimliklerini gir. Mevcut panoda başka kartlar varsa bunları korumak için sadece manuel kartı düzenle.
 
 ```yaml
 views:
-  - title: Akvaryum
+  - title: Akvaryum V2
     path: akvaryum
     type: panel
     cards:
-      - type: custom:akvaryum-panel
+      - type: custom:akvaryum-panel-v2
         name: Akvaryum
-        image: /local/akvaryum.jpg
+        image: /local/akvaryum-v2.jpg
         light: light.akvaryum_led
         filter: switch.akvaryum_aritma
         aeration: switch.akvaryum_havalandirma
 ```
 
-Hazır pano dosyası — [examples/pano.yaml](examples/pano.yaml)
+Hazır pano — [examples/v2/pano-v2.yaml](examples/v2/pano-v2.yaml)
 
-## 3. Alternatif — Yerleşik kart (JavaScript gerekmez)
+## 3. Yerleşik kart alternatifi
 
-<p align="center"><img src="docs/ornek-yerlesik.jpg" width="650" alt="Akvaryum görselinde üç yerleşik Home Assistant durum simgesi"></p>
+Özel JavaScript kaynağı kullanamıyorsan, [www/akvaryum-v2.jpg](www/akvaryum-v2.jpg) görselini `www` klasörüne kopyala. Var olan panoya [examples/v2/yerlesik-kart.yaml](examples/v2/yerlesik-kart.yaml) dosyasını manuel kart olarak ekle. Yeni boş pano için [examples/v2/yerlesik-pano.yaml](examples/v2/yerlesik-pano.yaml) dosyasını kullan.
 
-*Yerleşik kart için örnek tasarım görünümü.*
+Yerleşik kartta üç cihazın durumu ve LED'e bağlı loşlaşma bulunur. Dinamik kabarcık, dalga ve RGB su renkleri özel V2 kartına aittir.
 
-1. [www/akvaryum.jpg](www/akvaryum.jpg) dosyasını Home Assistant'ın `www` klasörüne kopyala.
-2. Var olan panoya tek kart ekleyeceksen [examples/yerlesik-kart.yaml](examples/yerlesik-kart.yaml) dosyasının içeriğini **Manuel kart** düzenleyicisine yapıştır. Yeni, boş pano için [examples/yerlesik-pano.yaml](examples/yerlesik-pano.yaml) dosyasını ham yapılandırma düzenleyicisine yapıştır.
-3. Üç varlık kimliğini kendi cihazlarına göre değiştir. Görseldeki simgeye dokunmak cihazı açıp kapatır, basılı tutmak Home Assistant'ın ayrıntı penceresini açar.
+## 4. Görsel ve kontrol davranışı
 
-Yerleşik kart için özel bir JS kaynağı eklenmez. Renk ve parlaklık ayarları cihazın ayrıntılarından yapılır.
+| Kontrol | İşlev |
+| --- | --- |
+| LED düğmesi | Aç / kapat |
+| Parlaklık kaydırıcısı | LED açıksa parlaklık ayarı |
+| Renk seçici | LED açık ve RGB renk destekliyorsa renk ayarı |
+| LED ayrıntıları | Standart Home Assistant ışık kontrol penceresi |
+| Arıtma düğmesi | Anahtar kontrolü ve görsel su akışı |
+| Havalandırma düğmesi | Anahtar kontrolü ve görsel kabarcıklar |
 
-## 4. Kullanım
+**Önemli:** Efektler Home Assistant'taki varlıkların açık/kapalı ve ışık değerlerine göre çalışan temsili görselleştirmelerdir. Gerçek su kalitesi, akış hızı veya oksijen seviyesi ölçülmez; balıklar arka plan görselinde sabittir. Panel otomatik zamanlama yapmaz. Akvaryum canlılarının ihtiyaçlarına uygun şekilde arıtma ve hava pompasını yönet.
 
-| Gösterge | Düğmeye dokunma | Diğer kontroller |
-| --- | --- | --- |
-| LED | Aç/kapat | Parlaklık kaydırıcısı, RGB renk seçici, LED ayrıntıları |
-| Arıtma | Aç/kapat | Açık / kapalı / erişilemiyor |
-| Havalandırma | Aç/kapat | Açık / kapalı / erişilemiyor |
-
-Görsel temsili bir akvaryumdur. Fotoğraftaki balıklar ve hava kabarcıkları gerçek zamanlı kamera görüntüsü ya da pompanın fiziksel olarak çalıştığının kanıtı değildir. Açık/kapalı göstergeleri Home Assistant varlık durumuna dayanır. Panel otomatik zamanlama yapmaz; balıkların ihtiyaçlarına göre arıtma veya havalandırmayı kapatmadan önce dikkat et.
-
-## 5. Kurulumsuz demo
-
-Depoyu ZIP olarak indirdikten sonra [demo.html](demo.html) dosyasını tarayıcıda aç. Örnek LED rengini ve parlaklığını değiştir, arıtma ve hava pompası düğmelerine dokun. Demo gerçek cihazlara bağlanmaz.
-
-## 6. Sorun giderme
+## 5. Sorun giderme
 
 | Sorun | Çözüm |
 | --- | --- |
-| `At path: views -- Expected an array value, but received: undefined` | Tek kart YAML'ı tüm pano düzenleyicisine yapıştırılmış. Tam pano örneğini kullan. |
-| `Custom element doesn't exist: akvaryum-panel` | JS dosyasını, kaynak URL'sini ve JavaScript Modülü türünü kontrol et; Ctrl + F5 yap. |
-| Görsel yüklenmiyor veya 404 | `/local/akvaryum.jpg` adresini tarayıcıda aç. Dosyanın Home Assistant'ın `www` klasöründe olduğunu kontrol et. |
-| Varlık bulunamadı / erişilemiyor | Geliştirici Araçları → Durumlar bölümünden kimlikleri ve cihaz bağlantısını kontrol et. |
-| Renk veya parlaklık kontrolü görünmüyor | LED'in `light` varlığına ve desteklenen renk modlarına bak. Açık durumda ayarlamayı dene. |
-| JS kartı hâlâ görünmüyor | Yerleşik kart seçeneğini kullan veya tarayıcı konsolundaki hata mesajını incele. |
+| `views -- Expected an array value` | Ham pano düzenleyicisine [tam pano YAML'ını](examples/v2/pano-v2.yaml) yapıştır. |
+| `Custom element doesn't exist: akvaryum-panel-v2` | Yeni JS dosyasını ve JavaScript Modülü kaynağını kontrol et; Ctrl + F5 yap. |
+| Eski sabit kabarcıklar hâlâ görünüyor | Kartın `image` alanında yeni `/local/akvaryum-v2.jpg` dosyasını kullandığından emin ol. |
+| Görsel 404 | Dosyanın yapılandırma dizini altındaki `www` klasöründe olduğunu kontrol et. |
+| Renk ve parlaklık yok | LED'in açık olduğunu ve `light` varlığının ilgili renk modlarını desteklediğini kontrol et. |
+| Kabarcık/dalga hareket etmiyor | İlgili varlığın açık olup olmadığına ve sistemdeki azaltılmış hareket ayarına bak. |
+| Varlık bulunamadı | Geliştirici Araçları → Durumlar sayfasından kimliği ve bağlantıyı doğrula. |
 
-## Dosya yapısı
+## Dosyalar
 
-| Dosya veya klasör | İçerik |
+| Dosya | İçerik |
 | --- | --- |
-| [www/akvaryum-panel.js](www/akvaryum-panel.js) | Özel Lovelace kartı |
-| [www/akvaryum.jpg](www/akvaryum.jpg) | Akvaryum arka planı |
-| [examples/](examples/) | Özel kart ve yerleşik kart için kart/pano YAML örnekleri |
-| [demo.html](demo.html) | Örnek verilerle etkileşimli demo |
-| [docs/](docs/) | Örnek tasarım görselleri |
-| [tests/panel.test.cjs](tests/panel.test.cjs) | Durum ve cihaz komutu testleri |
+| [www/akvaryum-panel-v2.js](www/akvaryum-panel-v2.js) | Dinamik V2 özel kartı |
+| [www/akvaryum-v2.jpg](www/akvaryum-v2.jpg) | Kabarcıksız arka plan |
+| [examples/v2/](examples/v2/) | Manuel kart ve tam pano YAML örnekleri |
+| [demo-v2.html](demo-v2.html) | Etkileşimli çevrimdışı demo |
+| [tests/panel-v2.test.cjs](tests/panel-v2.test.cjs) | V2 durum ve kontrol testleri |
+| [CHANGELOG.md](CHANGELOG.md) | Sürüm değişiklikleri |
+| [Önceki V1 sürümü](https://github.com/umit-akin/AkvaryumPaneli/tree/e2cf9a3257758039517250ebe4b249607bfa2ec1) | Eski kaynaklar ve ilk kurulum |
 
 ## Test durumu
 
-JavaScript sözdizimi, örnek sensör durumları, RGB ve parlaklık komutları, açma-kapama komutlarının doğru cihaz kimliğine yönlendirilmesi ve erişilemeyen cihazlara komut gönderilmemesi test edilmiştir.
+JavaScript sözdizimi, örnek varlık durumları, doğru cihaz komutları, kabarcık/akış katmanlarının açma-kapama durumları ve LED renk/parlaklık değişimleri test edilmiştir.
 
 ```bash
-node --check www/akvaryum-panel.js
-node tests/panel.test.cjs
+node --check www/akvaryum-panel-v2.js
+node tests/panel-v2.test.cjs
 ```
 
-Gerçek Home Assistant cihazlarında uçtan uca kontrol henüz doğrulanmadı. Kart görünümü ekran genişliğine ve tarayıcıya göre değişebilir.
+Canlı Home Assistant cihazlarında veya gerçek tarayıcıda uçtan uca test henüz doğrulanmadı. Örnek görseller tasarım temsilleridir.
 
 ## İlgili belgeler
 
-- [Home Assistant özel kart kaynakları](https://developers.home-assistant.io/docs/frontend/custom-ui/registering-resources/)
+- [Home Assistant özel kartlar](https://developers.home-assistant.io/docs/frontend/custom-ui/custom-card/)
 - [Picture elements kartı](https://www.home-assistant.io/dashboards/picture-elements/)
 - [Panel görünümü](https://www.home-assistant.io/dashboards/panel/)
-- [Home Assistant light entegrasyonu](https://www.home-assistant.io/integrations/light/)

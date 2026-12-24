@@ -1,0 +1,6 @@
+type: custom:akvaryum-panel-v2
+name: Akvaryum
+image: /local/akvaryum-v2.jpg
+light: light.akvaryum_led
+filter: switch.akvaryum_aritma
+aeration: switch.akvaryum_havalandirma
