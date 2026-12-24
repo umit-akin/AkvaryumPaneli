@@ -1,5 +1,18 @@
 # Akvaryum Paneli · Home Assistant V2.1.0
 
+## Ek uygulama yaması — V2.2.0 (24 Aralık 2026)
+
+Akvaryum ayarları artık Home Assistant sunucusunda saklanır; arka planlar, araçlar ve ek varlık seçimleri korunur.
+
+- [**Yama dosyası (ZIP)**](yamalar/v2.2.0/Akvaryum-Paneli-V2-2-0-Yama.zip) — mevcut V2.1.0 kurulumunuza ek olarak uygulayın.
+- [**Adım adım yama kurulumu ve değişiklikler**](yamalar/v2.2.0/README.md) — örnek görseller, çalışma grafikleri, önceki/yeni sürüm farkı, test ve sorun giderme.
+- [Ortak ayar mimarisi](yamalar/v2.2.0/gorseller/kalici-ayar-mimarisi.svg) · [Panel profili grafiği](yamalar/v2.2.0/gorseller/profil-akisi.svg).
+
+![Kalıcı ayar güncellemesi](yamalar/v2.2.0/gorseller/kalici-ayar-mimarisi.svg)
+
+> Yama, mevcut V2.1.0 kaynaklarını değiştirmez. Aşağıdaki ana sürüm belgeleri önceki çalışma biçimini açıklar. Yeni yama için yukarıdaki kendi kurulum kılavuzunu kullanın. Fiziksel HA kurulumu canlı olarak doğrulanmamıştır.
+
+
 Gerçekçi, dinamik akvaryum paneli. Sağ alt köşedeki **⚙ Geliştirici menüsü** ile görünümü ve araçları kişiselleştir.
 
 ## V2.1.0 — Yeni geliştirici menüsü

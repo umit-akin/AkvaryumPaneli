@@ -1,0 +1,6 @@
+Akvaryum Paneli V2.2.0
+
+Önce README.md dosyasındaki kurulum adımlarını okuyun.
+Önceki kart kaynaklarını ve HA yapılandırmasını yedekleyin.
+Ortak eklentiyi yalnızca bir kez kurun.
+Mevcut kart kimliği ile kaynak dosya yolunu koruyun.

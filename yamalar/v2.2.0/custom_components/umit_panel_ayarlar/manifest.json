@@ -1,0 +1,10 @@
+{
+  "domain": "umit_panel_ayarlar",
+  "name": "Ümit Panel Ayarları",
+  "version": "1.0.0",
+  "dependencies": ["websocket_api"],
+  "codeowners": [],
+  "iot_class": "local_push",
+  "integration_type": "service",
+  "requirements": []
+}
